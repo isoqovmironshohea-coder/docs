@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Docs — API &amp; Auto-SMS Reference</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #0284c7;
+      --primary-2: #0ea5e9;
+      --primary-soft: rgba(2, 132, 199, 0.11);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --danger: #dc2626;
+      --code-bg: #f8fafc;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 22px 45px -12px rgba(2, 132, 199, 0.16), 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scroll progress bar */
+    .progress-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: rgba(226, 232, 240, 0.6);
+      z-index: 120;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-2), var(--success));
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.45);
+      transition: width 0.1s linear;
+    }
+
+    /* Animated light ambient background */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.55;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      top: -120px;
+      right: -80px;
+      background: rgba(14, 165, 233, 0.18);
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -110px;
+      left: 240px;
+      background: rgba(22, 163, 74, 0.14);
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-24px, 20px) scale(1.06); }
+      100% { transform: translate(18px, -16px) scale(0.97); }
+    }
+
+    /* Sidebar */
+    aside {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 288px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      overflow-y: auto;
+      z-index: 25;
+      animation: slideLeft 0.65s var(--ease-spring) both;
+    }
+
+    @keyframes slideLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .brand {
+      font-size: 1.14rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.65);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--subtle);
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 56px 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.86rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring), transform 0.2s var(--ease-spring);
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      color: var(--subtle);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .nav-section {
+      margin-bottom: 18px;
+    }
+
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--subtle);
+      padding: 0 10px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 9px;
+      margin-bottom: 2px;
+      transition: transform 0.22s var(--ease-bounce), background 0.2s var(--ease-spring), color 0.2s var(--ease-spring);
+    }
+
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+      transform: translateX(5px);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      transform: translateX(4px);
+    }
+
+    /* Main */
+    main {
+      position: relative;
+      z-index: 1;
+      margin-left: 288px;
+      flex: 1;
+      padding: 36px 44px 76px;
+      max-width: 1140px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px) scale(0.99);
+      transition: opacity 0.65s var(--ease-spring), transform 0.65s var(--ease-spring);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 36px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: skewX(-20deg);
+      animation: heroShine 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes heroShine {
+      0%, 70% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .hero h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 78ch;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      transition: transform 0.28s var(--ease-bounce), border-color 0.22s var(--ease-spring), box-shadow 0.28s var(--ease-spring);
+    }
+
+    .stat-box:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(2, 132, 199, 0.35);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--subtle);
+      margin-bottom: 4px;
+    }
+
+    .stat-box code {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    section {
+      margin-bottom: 38px;
+    }
+
+    section.hidden-sec {
+      display: none;
+    }
+
+    .sec-title {
+      font-size: 1.24rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-desc {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.28s var(--ease-bounce), box-shadow 0.28s var(--ease-spring), border-color 0.22s var(--ease-spring);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(2, 132, 199, 0.3);
+    }
+
+    .ep-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 7px;
+      letter-spacing: 0.03em;
+      transition: transform 0.2s var(--ease-bounce);
+    }
+
+    .card:hover .badge {
+      transform: scale(1.05);
+    }
+
+    .b-get { background: var(--primary-soft); color: var(--primary); }
+    .b-post { background: var(--success-soft); color: var(--success); }
+    .b-rule { background: var(--warn-soft); color: var(--warn); }
+
+    .ep-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .ep-note {
+      font-size: 0.89rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tab-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-bounce), background 0.18s, color 0.18s;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(2, 132, 199, 0.3);
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #1e293b;
+      transition: opacity 0.2s var(--ease-spring);
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-bounce), background 0.18s, color 0.18s, border-color 0.18s;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: translateY(-1px) scale(1.04);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.94);
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+      animation: popConfirm 0.35s var(--ease-bounce);
+    }
+
+    @keyframes popConfirm {
+      0% { transform: scale(0.9); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="number"], textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input[type="number"]:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--surface);
+    }
+
+    .btn-run {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 17px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      transition: transform 0.2s var(--ease-bounce), box-shadow 0.2s, filter 0.2s;
+    }
+
+    .btn-run:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.35);
+      filter: brightness(1.04);
+    }
+
+    .btn-run:active {
+      transform: scale(0.96);
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .result-flash {
+      animation: resultPop 0.4s var(--ease-bounce);
+    }
+
+    @keyframes resultPop {
+      0% { transform: scale(0.97); background: var(--primary-soft); }
+      100% { transform: scale(1); background: var(--surface-2); }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.18s;
+    }
+
+    tbody tr:hover td {
+      background: var(--surface-2);
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    td {
+      color: var(--muted);
+    }
+
+    td code {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      aside {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      body {
+        flex-direction: column;
+      }
+      main {
+        margin-left: 0;
+        padding: 24px 18px 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <aside>
+    <div class="brand-row">
+      <span class="brand"><span class="live-dot"></span>Docs</span>
+      <span class="pill">v2.7</span>
+    </div>
+    <div class="brand-sub">API &amp; Auto-SMS Docs</div>
+
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Docs ichida qidirish..." autocomplete="off" />
+      <span class="kbd-hint">Ctrl+K</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Kirish</div>
+      <a class="nav-item active" href="#overview">Kalitlar va Headers</a>
+      <a class="nav-item" href="#sandbox">Sandbox (Narx &amp; SMS)</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">API Endpoints</div>
+      <a class="nav-item" href="#orders">Stars, Premium &amp; Gift</a>
+      <a class="nav-item" href="#smm">SMM Buyurtmalar</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Raqam &amp; SMS</div>
+      <a class="nav-item" href="#numbers">Virtual Raqam API</a>
+      <a class="nav-item" href="#autosms">Cheksiz SMS Avto-to‘lov</a>
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero reveal">
+      <h1>API &amp; Auto-SMS Docs</h1>
+      <p>
+        Foydalanuvchi <code>ApiKey_...</code> kalitlari, REST endpointlar, virtual raqam
+        <code>action</code> so‘rovlari, dinamik narx formulasi hamda cheksiz Telegram SMS
+        avto-to‘lov mantiqi bo‘yicha to‘liq developer hujjati.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <small>REST Base URL</small>
+          <code>https://vmi3734387.contaboserver.net/aeon_stars/api/v1</code>
+        </div>
+        <div class="stat-box">
+          <small>Number Gateway URL</small>
+          <code>https://smmcloud.uz/botapi/v2</code>
+        </div>
+        <div class="stat-box">
+          <small>Key Format</small>
+          <code>ApiKey_&lt;24_chars&gt;</code>
+        </div>
+      </div>
+    </header>
+
+    <section id="overview" class="searchable reveal">
+      <h2 class="sec-title">1. Autentifikatsiya va Kalitlar</h2>
+      <p class="sec-desc">
+        Har bir foydalanuvchi uchun bazada <code>ApiKey_</code> prefiksli kalit yaratiladi.
+        So‘rovlarda <code>X-API-Key</code> va <code>Content-Type: application/json</code> uzatiladi.
+      </p>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(this, 'curl')">cURL</button>
+          <button class="tab-btn" onclick="switchTab(this, 'python')">Python</button>
+        </div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Nusxa</button>
+          <pre data-curl='curl -X GET "https://vmi3734387.contaboserver.net/aeon_stars/api/v1/me" \
+  -H "X-API-Key: ApiKey_live_token_example" \
+  -H "Content-Type: application/json"' data-python='import aiohttp, asyncio
+
+async def get_profile():
+    url = "https://vmi3734387.contaboserver.net/aeon_stars/api/v1/me"
+    headers = {"X-API-Key": "ApiKey_live_token_example"}
+    async with aiohttp.ClientSession() as session:
+        async with session.get(url, headers=headers) as resp:
+            return await resp.json()
+
+asyncio.run(get_profile())'>curl -X GET "https://vmi3734387.contaboserver.net/aeon_stars/api/v1/me" \
+  -H "X-API-Key: ApiKey_live_token_example" \
+  -H "Content-Type: application/json"</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="sandbox" class="searchable reveal">
+      <h2 class="sec-title">2. Developer Sandbox (Narx &amp; SMS)</h2>
+      <p class="sec-desc">
+        Narx o‘zgarish foizlarini (<code>markup</code>, <code>discount</code>, <code>api_delta</code>)
+        sinang yoki bank SMS matnidan kirim summasini ajratib ko‘ring.
+      </p>
+
+      <div class="sandbox-grid">
+        <div class="card">
+          <h3 style="font-size:1rem; margin-bottom:10px;">Narx Formulalari Kalkulyatori</h3>
+          <div class="field-row">
+            <div>
+              <label for="rawPrice">Bazaviy narx (UZS)</label>
+              <input id="rawPrice" type="number" value="10000" />
+            </div>
+            <div>
+              <label for="baseMarkup">Bot ustama (%)</label>
+              <input id="baseMarkup" type="number" value="15" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div>
+              <label for="discPct">Chegirma (%)</label>
+              <input id="discPct" type="number" value="0" />
+            </div>
+            <div>
+              <label for="apiDelta">API delta (%)</label>
+              <input id="apiDelta" type="number" value="0" />
+            </div>
+          </div>
+          <button class="btn-run" onclick="calcPrice()">Hisoblash</button>
+          <div class="result-box" id="priceResult">Yakuniy narx: <b>11,500 so‘m</b> (effektiv: +15.0%)</div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1rem; margin-bottom:10px;">SMS Kirim Parser Tester</h3>
+          <label for="smsSample">Bank / Humo / Uzcard SMS matni</label>
+          <textarea id="smsSample" rows="4">HUMO *1234
+Popolnenie: +10 001.00 UZS
+Dostupno: 254 000.00 UZS</textarea>
+          <div style="margin-top:10px;">
+            <button class="btn-run" onclick="testSms()">Summani aniqlash</button>
+          </div>
+          <div class="result-box" id="smsResult">Aniqlangan kirim: <b>10,001 so‘m</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="orders" class="searchable reveal">
+      <h2 class="sec-title">3. Stars, Premium va Gift</h2>
+
+      <div class="card">
+        <div class="ep-top">
+          <span class="badge b-post">POST</span>
+          <span class="ep-path">/orders/stars</span>
+        </div>
+        <div class="ep-note">50★ dan boshlab ko‘rsatilgan <code>recipient_username</code> ga Stars yuboradi.</div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Nusxa</button>
+          <pre>{
+  "stars": 100,
+  "recipient_username": "target_user",
+  "idempotency_key": "stars-8975997131-9f8e7d6c5b"
+}</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ep-top">
+          <span class="badge b-post">POST</span>
+          <span class="ep-path">/orders/premium</span>
+        </div>
+        <div class="ep-note"><code>months</code> (3, 6, 12) qiymati bilan Telegram Premium hadya qiladi.</div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Nusxa</button>
+          <pre>{
+  "months": 3,
+  "recipient_username": "target_user",
+  "idempotency_key": "prem-8975997131-9f8e7d6c5b"
+}</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ep-top">
+          <span class="badge b-post">POST</span>
+          <span class="ep-path">/orders/gift</span>
+        </div>
+        <div class="ep-note"><code>gift_id</code> bo‘yicha foydalanuvchiga Gift yuboradi.</div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Nusxa</button>
+          <pre>{
+  "gift_id": "5170145012310081615",
+  "recipient_username": "target_user",
+  "quantity": 1,
+  "hide_name": false,
+  "idempotency_key": "gift-8975997131-9f8e7d6c5b"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="smm" class="searchable reveal">
+      <h2 class="sec-title">4. SMM Buyurtmalar</h2>
+
+      <div class="card">
+        <div class="ep-top">
+          <span class="badge b-get">GET</span>
+          <span class="ep-path">/smm/services</span>
+          <span class="badge b-post">POST</span>
+          <span class="ep-path">/smm/order</span>
+        </div>
+        <div class="ep-note">Xizmatlar ro‘yxatini olish, buyurtma yaratish va <code>GET /smm/{order_id}</code> orqali holatni tekshirish.</div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Nusxa</button>
+          <pre>{
+  "service": 12,
+  "link": "https://t.me/channel_slug/45",
+  "quantity": 1000,
+  "idempotency_key": "smm-8975997131-9f8e7d6c5b"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="numbers" class="searchable reveal">
+      <h2 class="sec-title">5. Virtual Raqam API</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Parametrlar</th>
+            <th>Vazifasi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>number_servers</code></td>
+            <td><code>key</code></td>
+            <td>Mavjud raqam serverlari ro‘yxati</td>
+          </tr>
+          <tr>
+            <td><code>number_countries</code></td>
+            <td><code>key, server</code></td>
+            <td>Davlatlar va bazaviy narxlar</td>
+          </tr>
+          <tr>
+            <td><code>number_buy</code></td>
+            <td><code>key, server, country</code></td>
+            <td>Raqam sotib olish (<code>number</code>, <code>id</code>)</td>
+          </tr>
+          <tr>
+            <td><code>number_code</code></td>
+            <td><code>key, id</code></td>
+            <td>Kelgan SMS tasdiqlash kodini olish</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="autosms" class="searchable reveal">
+      <h2 class="sec-title">6. Cheksiz SMS Avto-to‘lov</h2>
+      <div class="card">
+        <div class="ep-top">
+          <span class="badge b-rule">AUTO-SMS</span>
+          <span class="ep-path">allocate_exact_amount() &rarr; parse_incoming_payment()</span>
+        </div>
+        <div class="ep-note">
+          Chek talab qilinmaydi: tizim har bir faol to‘lov yoki 1 oylik Premium so‘roviga takrorlanmaydigan
+          aniq summa (masalan, <code>10001</code>) beradi. Telegram orqali bank/SMS xabari kelganda
+          qoldiq qatorlari chiqarib tashlanadi, kirim summasi ajratiladi va balans avtomatik to‘ldiriladi.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Scroll progress bar
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+      document.getElementById("progressBar").style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    });
+
+    // IntersectionObserver scroll reveal animations
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => {
+              entry.target.classList.add("visible");
+            }, idx * 70);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Ctrl+K shortcut for search
+    const searchInput = document.getElementById("searchInput");
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    // Live filter
+    const sections = document.querySelectorAll(".searchable");
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      sections.forEach((sec) => {
+        const match = !q || sec.innerText.toLowerCase().includes(q);
+        sec.classList.toggle("hidden-sec", !match);
+        if (match) sec.classList.add("visible");
+      });
+    });
+
+    // Code tabs with smooth fade
+    function switchTab(btn, lang) {
+      const card = btn.closest(".card");
+      card.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const pre = card.querySelector("pre");
+      if (pre && pre.dataset[lang]) {
+        pre.style.opacity = "0";
+        setTimeout(() => {
+          pre.textContent = pre.dataset[lang];
+          pre.style.opacity = "1";
+        }, 120);
+      }
+    }
+
+    function flashBox(el) {
+      el.classList.remove("result-flash");
+      void el.offsetWidth;
+      el.classList.add("result-flash");
+    }
+
+    // Copy with spring feedback
+    function copyCode(btn) {
+      const pre = btn.parentElement.querySelector("pre");
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.innerText.trim()).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Nusxalandi ✓";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove("copied");
+        }, 1350);
+      });
+    }
+
+    // Price formula sandbox
+    function calcPrice() {
+      const raw = parseFloat(document.getElementById("rawPrice").value) || 0;
+      const markup = parseFloat(document.getElementById("baseMarkup").value) || 0;
+      const disc = parseFloat(document.getElementById("discPct").value) || 0;
+      const delta = parseFloat(document.getElementById("apiDelta").value) || 0;
+
+      const eff = markup - disc + delta;
+      const factor = Math.max(0.05, 1 + eff / 100);
+      const finalPrice = Math.round(raw * factor * 100) / 100;
+      const sign = eff >= 0 ? "+" : "";
+      const box = document.getElementById("priceResult");
+      box.innerHTML = `Yakuniy narx: <b>${finalPrice.toLocaleString("en-US")} so‘m</b> (effektiv: ${sign}${eff.toFixed(1)}%)`;
+      flashBox(box);
+    }
+
+    // SMS amount extractor sandbox
+    function testSms() {
+      const text = document.getElementById("smsSample").value || "";
+      const low = text.toLowerCase();
+      const box = document.getElementById("smsResult");
+      const outWords = ["spisanie", "списание", "yechib olindi", "chiqim", "oplata", "➖", "🔴"];
+      const inWords = ["popolnenie", "пополнение", "to'ldirish", "toldirish", "kirim", "➕", "🟢"];
+
+      if (outWords.some((w) => low.includes(w)) && !inWords.some((w) => low.includes(w))) {
+        box.innerHTML = `<span style="color:var(--danger)">Chiqim xabari — kirim emas.</span>`;
+        flashBox(box);
+        return;
+      }
+
+      const lines = text.split(/\r?\n/).filter((l) => {
+        const ll = l.toLowerCase();
+        return !["dostupno", "доступно", "ostatok", "остаток", "balans", "баланс"].some((b) => ll.includes(b));
+      });
+      const blob = lines.length ? lines.join("\n") : text;
+
+      const match = blob.match(/(?:\+|➕|popolnenie[:\s-]*\+?|пополнение[:\s-]*\+?|kirim[:\s-]*\+?)\s*([\d\s.,]{3,20})/i);
+      if (!match) {
+        box.innerHTML = `<span style="color:var(--warn)">Kirim summasi topilmadi.</span>`;
+        flashBox(box);
+        return;
+      }
+
+      const numStr = match[1].trim().replace(/[.,]\d{2}$/, "").replace(/\D/g, "");
+      const val = parseInt(numStr, 10);
+      if (!val || val < 500) {
+        box.innerHTML = `<span style="color:var(--warn)">Yaroqli summa topilmadi.</span>`;
+        flashBox(box);
+        return;
+      }
+      box.innerHTML = `Aniqlangan kirim: <b>${val.toLocaleString("en-US")} so‘m</b>`;
+      flashBox(box);
+    }
+  </script>
+</body>
+</html>
